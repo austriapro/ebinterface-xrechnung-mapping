@@ -61,7 +61,7 @@ Add the following to your pom.xml to use this artifact, replacing `x.y.z` with t
 
 # News and noteworthy
 
-v4.0.0 - work in progress
+v4.0.0 - 2026-12-11
 * Requires Java 21 as the minimum version
 * Updated to phive 13.x
 * Updated to phive-rules 5.x
