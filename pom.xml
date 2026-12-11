@@ -25,7 +25,7 @@
   </parent>
   <groupId>at.austriapro</groupId>
   <artifactId>ebinterface-xrechnung-mapping</artifactId>
-  <version>3.1.1-SNAPSHOT</version>
+  <version>4.0.0-SNAPSHOT</version>
   <packaging>jar</packaging>
   <name>ebinterface-xrechnung-mapping</name>
   <inceptionYear>2019</inceptionYear>
@@ -59,6 +59,10 @@
       <url>https://www.helger.com</url>
     </developer>
   </developers>
+  
+  <properties>
+    <java.version>21</java.version>
+  </properties>
 
   <dependencyManagement>
     <dependencies>
@@ -103,14 +107,14 @@
       <dependency>
         <groupId>com.helger.phive</groupId>
         <artifactId>phive-bom</artifactId>
-        <version>12.5.0</version>
+        <version>13.0.2</version>
         <type>pom</type>
         <scope>import</scope>
       </dependency>
       <dependency>
         <groupId>com.helger.phive.rules</groupId>
         <artifactId>phive-rules-bom</artifactId>
-        <version>4.7.4</version>
+        <version>5.1.3</version>
         <type>pom</type>
         <scope>import</scope>
       </dependency>

@@ -24,7 +24,6 @@ import com.helger.phive.api.execute.ValidationExecutionManager;
 import com.helger.phive.api.executorset.IValidationExecutorSet;
 import com.helger.phive.api.executorset.ValidationExecutorSetRegistry;
 import com.helger.phive.api.result.ValidationResultList;
-import com.helger.phive.api.validity.IValidityDeterminator;
 import com.helger.phive.en16931.EN16931Validation;
 import com.helger.phive.xml.source.IValidationSourceXML;
 import com.helger.phive.xml.source.ValidationSourceXML;
@@ -57,8 +56,7 @@ public final class XRechnungValidator
     // What to validate?
     final IValidationSourceXML aValidationSource = ValidationSourceXML.create (null, aNode);
     // Main validation
-    final ValidationResultList aValidationResult = ValidationExecutionManager.executeValidation (IValidityDeterminator.createDefault (),
-                                                                                                 aVES,
+    final ValidationResultList aValidationResult = ValidationExecutionManager.executeValidation (aVES,
                                                                                                  aValidationSource);
     aValidationResult.forEachFlattened (aErrorList::add);
   }
