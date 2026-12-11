@@ -69,6 +69,7 @@ public abstract class AbstractXRechnungCIIToEbInterfaceConverter extends Abstrac
       return null;
     }
 
+    // Must be an Invoice as we used the creation mode INVOICE
     return (InvoiceType) aUBLInvoice;
   }
 }
