@@ -214,6 +214,7 @@ public abstract class AbstractEbInterfaceToXRechnungUBLConverter <IMPLTYPE exten
    * @param aInvoice
    *        The invoice to modify. May not be <code>null</code>.
    */
+  @SuppressWarnings ("deprecation")
   private void _removeElementsNotRecommended (@NonNull final InvoiceType aInvoice)
   {
     // UBL-CR-002: UBLVersionID (only reported by XRechnung 1.2)
@@ -250,7 +251,8 @@ public abstract class AbstractEbInterfaceToXRechnungUBLConverter <IMPLTYPE exten
       aPaymentMeans.setPaymentChannelCode ((PaymentChannelCodeType) null);
 
       // UBL-CR-654: PayeeFinancialAccount/ID/@schemeID
-      if (aPaymentMeans.getPayeeFinancialAccount () != null && aPaymentMeans.getPayeeFinancialAccount ().getID () != null)
+      if (aPaymentMeans.getPayeeFinancialAccount () != null &&
+          aPaymentMeans.getPayeeFinancialAccount ().getID () != null)
         aPaymentMeans.getPayeeFinancialAccount ().getID ().setSchemeID (null);
     }
 
@@ -272,6 +274,7 @@ public abstract class AbstractEbInterfaceToXRechnungUBLConverter <IMPLTYPE exten
     }
   }
 
+  @SuppressWarnings ("deprecation")
   public void modifyDefaultUBLInvoice (@NonNull final InvoiceType aInvoice)
   {
     if (aInvoice.getCustomizationID () == null)
@@ -410,8 +413,8 @@ public abstract class AbstractEbInterfaceToXRechnungUBLConverter <IMPLTYPE exten
         if (aItem.getDescriptionCount () > 1)
         {
           final String sMergedDescription = StringImplode.getImplodedMapped ("\n",
-                                                                            aItem.getDescription (),
-                                                                            DescriptionType::getValue);
+                                                                             aItem.getDescription (),
+                                                                             DescriptionType::getValue);
           aItem.setDescription (new CommonsArrayList <> (new DescriptionType (sMergedDescription)));
         }
       }
