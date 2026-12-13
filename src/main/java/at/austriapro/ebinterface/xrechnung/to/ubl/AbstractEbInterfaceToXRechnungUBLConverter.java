@@ -23,6 +23,7 @@ import org.jspecify.annotations.Nullable;
 
 import com.helger.base.numeric.BigHelper;
 import com.helger.base.string.StringHelper;
+import com.helger.base.string.StringImplode;
 import com.helger.base.trait.IGenericImplTrait;
 import com.helger.collection.commons.CommonsArrayList;
 import com.helger.datetime.format.PDTToString;
@@ -35,15 +36,25 @@ import oasis.names.specification.ubl.schema.xsd.commonaggregatecomponents_21.Cus
 import oasis.names.specification.ubl.schema.xsd.commonaggregatecomponents_21.DocumentReferenceType;
 import oasis.names.specification.ubl.schema.xsd.commonaggregatecomponents_21.InvoiceLineType;
 import oasis.names.specification.ubl.schema.xsd.commonaggregatecomponents_21.ItemType;
+import oasis.names.specification.ubl.schema.xsd.commonaggregatecomponents_21.OrderLineReferenceType;
 import oasis.names.specification.ubl.schema.xsd.commonaggregatecomponents_21.PartyLegalEntityType;
 import oasis.names.specification.ubl.schema.xsd.commonaggregatecomponents_21.PartyNameType;
+import oasis.names.specification.ubl.schema.xsd.commonaggregatecomponents_21.PartyTaxSchemeType;
 import oasis.names.specification.ubl.schema.xsd.commonaggregatecomponents_21.PartyType;
+import oasis.names.specification.ubl.schema.xsd.commonaggregatecomponents_21.PaymentMeansType;
 import oasis.names.specification.ubl.schema.xsd.commonaggregatecomponents_21.PaymentTermsType;
 import oasis.names.specification.ubl.schema.xsd.commonaggregatecomponents_21.PriceType;
 import oasis.names.specification.ubl.schema.xsd.commonaggregatecomponents_21.SupplierPartyType;
 import oasis.names.specification.ubl.schema.xsd.commonbasiccomponents_21.AllowanceChargeReasonType;
+import oasis.names.specification.ubl.schema.xsd.commonbasiccomponents_21.DescriptionType;
+import oasis.names.specification.ubl.schema.xsd.commonbasiccomponents_21.DocumentCurrencyCodeType;
 import oasis.names.specification.ubl.schema.xsd.commonbasiccomponents_21.DocumentTypeCodeType;
+import oasis.names.specification.ubl.schema.xsd.commonbasiccomponents_21.InvoiceTypeCodeType;
+import oasis.names.specification.ubl.schema.xsd.commonbasiccomponents_21.NameType;
 import oasis.names.specification.ubl.schema.xsd.commonbasiccomponents_21.NoteType;
+import oasis.names.specification.ubl.schema.xsd.commonbasiccomponents_21.PackSizeNumericType;
+import oasis.names.specification.ubl.schema.xsd.commonbasiccomponents_21.PaymentChannelCodeType;
+import oasis.names.specification.ubl.schema.xsd.commonbasiccomponents_21.UBLVersionIDType;
 import oasis.names.specification.ubl.schema.xsd.invoice_21.InvoiceType;
 
 /**
@@ -180,6 +191,83 @@ public abstract class AbstractEbInterfaceToXRechnungUBLConverter <IMPLTYPE exten
     return thisAsT ();
   }
 
+  private static void _removePartyDetailsNotRecommended (@Nullable final PartyType aParty)
+  {
+    if (aParty == null)
+      return;
+
+    // UBL-CR-166, UBL-CR-229: PostalAddress/Country/Name
+    if (aParty.getPostalAddress () != null && aParty.getPostalAddress ().getCountry () != null)
+      aParty.getPostalAddress ().getCountry ().setName ((NameType) null);
+
+    // UBL-CR-652: PartyTaxScheme/CompanyID/@schemeID
+    for (final PartyTaxSchemeType aPTS : aParty.getPartyTaxScheme ())
+      if (aPTS.getCompanyID () != null)
+        aPTS.getCompanyID ().setSchemeID (null);
+  }
+
+  /**
+   * Remove the elements and attributes created by the ebInterface to UBL conversion, that the UBL
+   * syntax binding of EN 16931 advises against (UBL-CR-* and UBL-DT-* warnings of the respective
+   * XRechnung version).
+   *
+   * @param aInvoice
+   *        The invoice to modify. May not be <code>null</code>.
+   */
+  private void _removeElementsNotRecommended (@NonNull final InvoiceType aInvoice)
+  {
+    // UBL-CR-002: UBLVersionID (only reported by XRechnung 1.2)
+    if (m_eXRechnungVersion == EXRechnungVersion.V12)
+      aInvoice.setUBLVersionID ((UBLVersionIDType) null);
+
+    // UBL-CR-656, UBL-DT-18, UBL-DT-28: InvoiceTypeCode/@listID, @name and @listAgencyID
+    final InvoiceTypeCodeType aInvoiceTypeCode = aInvoice.getInvoiceTypeCode ();
+    if (aInvoiceTypeCode != null)
+    {
+      aInvoiceTypeCode.setListID (null);
+      aInvoiceTypeCode.setName (null);
+      aInvoiceTypeCode.setListAgencyID (null);
+    }
+
+    // UBL-CR-657, UBL-DT-18, UBL-DT-28: DocumentCurrencyCode/@listID, @name and @listAgencyID
+    final DocumentCurrencyCodeType aDocumentCurrencyCode = aInvoice.getDocumentCurrencyCode ();
+    if (aDocumentCurrencyCode != null)
+    {
+      aDocumentCurrencyCode.setListID (null);
+      aDocumentCurrencyCode.setName (null);
+      aDocumentCurrencyCode.setListAgencyID (null);
+    }
+
+    if (aInvoice.getAccountingSupplierParty () != null)
+      _removePartyDetailsNotRecommended (aInvoice.getAccountingSupplierParty ().getParty ());
+    if (aInvoice.getAccountingCustomerParty () != null)
+      _removePartyDetailsNotRecommended (aInvoice.getAccountingCustomerParty ().getParty ());
+    _removePartyDetailsNotRecommended (aInvoice.getTaxRepresentativeParty ());
+
+    for (final PaymentMeansType aPaymentMeans : aInvoice.getPaymentMeans ())
+    {
+      // UBL-CR-413: PaymentMeans/PaymentChannelCode
+      aPaymentMeans.setPaymentChannelCode ((PaymentChannelCodeType) null);
+
+      // UBL-CR-654: PayeeFinancialAccount/ID/@schemeID
+      if (aPaymentMeans.getPayeeFinancialAccount () != null && aPaymentMeans.getPayeeFinancialAccount ().getID () != null)
+        aPaymentMeans.getPayeeFinancialAccount ().getID ().setSchemeID (null);
+    }
+
+    for (final InvoiceLineType aInvoiceLine : aInvoice.getInvoiceLine ())
+    {
+      // UBL-CR-564: InvoiceLine/Item/PackSizeNumeric
+      if (aInvoiceLine.getItem () != null)
+        aInvoiceLine.getItem ().setPackSizeNumeric ((PackSizeNumericType) null);
+
+      // UBL-CR-528: InvoiceLine/OrderLineReference/OrderReference (reported since XRechnung 2.0).
+      // The order reference is present on document level.
+      if (m_eXRechnungVersion.ordinal () >= EXRechnungVersion.V20.ordinal ())
+        for (final OrderLineReferenceType aOrderLineReference : aInvoiceLine.getOrderLineReference ())
+          aOrderLineReference.setOrderReference (null);
+    }
+  }
+
   public void modifyDefaultUBLInvoice (@NonNull final InvoiceType aInvoice)
   {
     if (aInvoice.getCustomizationID () == null)
@@ -187,6 +275,14 @@ public abstract class AbstractEbInterfaceToXRechnungUBLConverter <IMPLTYPE exten
 
     if (aInvoice.getProfileID () == null)
       aInvoice.setProfileID (m_eXRechnungVersion.getProfileID ());
+
+    // The buyer reference (BT-10) is mandatory in XRechnung (BR-DE-15). ebInterface has no own
+    // element for it and the conversion from UBL stores it as order reference, if no other order
+    // reference is present.
+    if (StringHelper.isEmpty (aInvoice.getBuyerReferenceValue ()) &&
+        aInvoice.getOrderReference () != null &&
+        StringHelper.isNotEmpty (aInvoice.getOrderReference ().getIDValue ()))
+      aInvoice.setBuyerReference (aInvoice.getOrderReference ().getIDValue ());
 
     // Is allowed for XRechnung 2.0 and onwards
     if (m_eXRechnungVersion.ordinal () < EXRechnungVersion.V20.ordinal ())
@@ -225,7 +321,9 @@ public abstract class AbstractEbInterfaceToXRechnungUBLConverter <IMPLTYPE exten
           }
         }
 
-        if (StringHelper.isEmpty (aParty.getEndpointIDValue ()))
+        // Only use the configured endpoint if the source document contains none, and never create
+        // an empty EndpointID element
+        if (StringHelper.isEmpty (aParty.getEndpointIDValue ()) && StringHelper.isNotEmpty (m_sSupplierEndpointID))
           aParty.setEndpointID (m_sSupplierEndpointID).setSchemeID (m_sSupplierEndpointIDScheme);
 
         // Convert all FurtherIdentification to a Note instead
@@ -266,7 +364,9 @@ public abstract class AbstractEbInterfaceToXRechnungUBLConverter <IMPLTYPE exten
           }
         }
 
-        if (StringHelper.isEmpty (aParty.getEndpointIDValue ()))
+        // Only use the configured endpoint if the source document contains none, and never create
+        // an empty EndpointID element
+        if (StringHelper.isEmpty (aParty.getEndpointIDValue ()) && StringHelper.isNotEmpty (m_sCustomerEndpointID))
           aParty.setEndpointID (m_sCustomerEndpointID).setSchemeID (m_sCustomerEndpointIDScheme);
 
         // Convert all FurtherIdentification to a Note instead
@@ -299,6 +399,16 @@ public abstract class AbstractEbInterfaceToXRechnungUBLConverter <IMPLTYPE exten
         {
           if (aItem.hasDescriptionEntries ())
             aItem.setName (aItem.getDescriptionAtIndex (0).getValue ());
+        }
+
+        // EN 16931 allows at most one Item/Description (UBL-SR-50), whereas ebInterface allows
+        // multiple descriptions - merge them into a single one
+        if (aItem.getDescriptionCount () > 1)
+        {
+          final String sMergedDescription = StringImplode.getImplodedMapped ("\n",
+                                                                            aItem.getDescription (),
+                                                                            DescriptionType::getValue);
+          aItem.setDescription (new CommonsArrayList <> (new DescriptionType (sMergedDescription)));
         }
       }
 
@@ -348,5 +458,7 @@ public abstract class AbstractEbInterfaceToXRechnungUBLConverter <IMPLTYPE exten
         }
       }
     }
+
+    _removeElementsNotRecommended (aInvoice);
   }
 }

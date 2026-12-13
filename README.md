@@ -61,6 +61,13 @@ Add the following to your pom.xml to use this artifact, replacing `x.y.z` with t
 
 # News and noteworthy
 
+v4.0.1 - work in progress
+* Updated to ebinterface-ubl-mapping 6.1.4
+* The conversion from ebInterface to XRechnung merges multiple item descriptions into a single `Item/Description`, because EN 16931 allows only one (UBL-SR-50)
+* The conversion from ebInterface to XRechnung fills the mandatory `BuyerReference` (BT-10) from the `OrderReference/ID`, if no buyer reference is present (BR-DE-15)
+* The conversion from ebInterface to XRechnung no longer creates an empty `EndpointID` element if no endpoint is configured and the source document contains none
+* The conversion from ebInterface to XRechnung removes the elements and attributes that the UBL syntax binding of EN 16931 advises against and that are reported as UBL-CR and UBL-DT warnings by the respective XRechnung version (e.g. `PaymentChannelCode`, `Item/PackSizeNumeric`, the country name of the seller and buyer addresses and the `listID`, `listAgencyID` and `name` attributes of the invoice type and currency codes)
+
 v4.0.0 - 2026-12-11
 * Requires Java 21 as the minimum version
 * Updated to phive 13.x

@@ -88,4 +88,31 @@ public final class EbInterface61ToXRechnungUBLConverterTest
         }
     }
   }
+
+  @Test
+  public void testConvertedFromXRechnungWithoutConfiguredEndpoints ()
+  {
+    // Created from the XRechnung test file 01.01a by the UBL to ebInterface conversion. No
+    // endpoints are configured, so they must be taken from the ebInterface document.
+    final File aFile = new File ("src/test/resources/external/ebinterface/ebi61-from-xrechnung/ebinterface_6p1_from_xrechnung_01.01a.xml");
+    final Ebi61InvoiceType aEbi = new EbInterface61Marshaller ().read (aFile);
+    assertNotNull (aEbi);
+
+    for (final EXRechnungVersion eXRechnungVersion : EXRechnungVersion.values ())
+    {
+      final ErrorList aErrorList = new ErrorList ();
+      final InvoiceType aInvoice = new EbInterface61ToXRechnungUBLConverter (LOC, LOC, eXRechnungVersion).convert (aEbi,
+                                                                                                               aErrorList);
+      assertNotNull (aInvoice);
+
+      aErrorList.findAll (IError::isError, x -> LOGGER.info (eXRechnungVersion + ": " + x.getAsString (LOC)));
+      assertTrue (eXRechnungVersion + ": " + aErrorList.getAllErrors ().toString (), aErrorList.containsNoError ());
+
+      // The elements and attributes that EN 16931 advises against must have been removed
+      final ErrorList aNotRecommended = aErrorList.getSubList (x -> x.getErrorID () != null &&
+                                                                    (x.getErrorID ().startsWith ("UBL-CR-") ||
+                                                                     x.getErrorID ().startsWith ("UBL-DT-")));
+      assertTrue (eXRechnungVersion + ": " + aNotRecommended.toString (), aNotRecommended.isEmpty ());
+    }
+  }
 }
