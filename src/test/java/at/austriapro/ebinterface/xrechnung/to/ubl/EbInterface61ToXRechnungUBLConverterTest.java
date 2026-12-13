@@ -15,6 +15,7 @@
  */
 package at.austriapro.ebinterface.xrechnung.to.ubl;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
@@ -113,6 +114,15 @@ public final class EbInterface61ToXRechnungUBLConverterTest
                                                                     (x.getErrorID ().startsWith ("UBL-CR-") ||
                                                                      x.getErrorID ().startsWith ("UBL-DT-")));
       assertTrue (eXRechnungVersion + ": " + aNotRecommended.toString (), aNotRecommended.isEmpty ());
+
+      // The delivery period of the first line is the line period (BG-26), the line delivery is removed
+      assertEquals (1, aInvoice.getInvoiceLineAtIndex (0).getInvoicePeriodCount ());
+      assertEquals (0, aInvoice.getInvoiceLineAtIndex (0).getDeliveryCount ());
+      assertEquals (0, aInvoice.getInvoiceLineAtIndex (1).getInvoicePeriodCount ());
+
+      // The specification identifier (BT-24) must match the XRechnung version
+      assertTrue (eXRechnungVersion + ": " + aErrorList.toString (),
+                  aErrorList.getSubList (x -> "BR-DE-21".equals (x.getErrorID ())).isEmpty ());
     }
   }
 }

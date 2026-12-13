@@ -260,6 +260,10 @@ public abstract class AbstractEbInterfaceToXRechnungUBLConverter <IMPLTYPE exten
       if (aInvoiceLine.getItem () != null)
         aInvoiceLine.getItem ().setPackSizeNumeric ((PackSizeNumericType) null);
 
+      // UBL-CR-550: InvoiceLine/Delivery (reported by all XRechnung versions). EN 16931 has no
+      // delivery on line level - a delivery period of the line is available as line period (BG-26).
+      aInvoiceLine.getDelivery ().clear ();
+
       // UBL-CR-528: InvoiceLine/OrderLineReference/OrderReference (reported since XRechnung 2.0).
       // The order reference is present on document level.
       if (m_eXRechnungVersion.ordinal () >= EXRechnungVersion.V20.ordinal ())
