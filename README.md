@@ -61,7 +61,7 @@ Add the following to your pom.xml to use this artifact, replacing `x.y.z` with t
 
 # News and noteworthy
 
-v4.0.1 - work in progress
+v4.0.1 - 2026-12-14
 * Updated to ebinterface-ubl-mapping 6.1.4
 * Fixed the specification identifier (`CustomizationID`) of XRechnung 3.0 to `urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0` - the previously used `...urn:xoev-de:kosit:standard:xrechnung_3.0` resulted in warning BR-DE-21
 * The conversion from ebInterface to XRechnung merges multiple item descriptions into a single `Item/Description`, because EN 16931 allows only one (UBL-SR-50)

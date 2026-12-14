@@ -102,7 +102,7 @@
       <dependency>
         <groupId>at.austriapro</groupId>
         <artifactId>ebinterface-ubl-mapping</artifactId>
-        <version>6.1.4-SNAPSHOT</version>
+        <version>6.1.4</version>
       </dependency>
       <dependency>
         <groupId>com.helger.phive</groupId>
